@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bk-control-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bk_control
+      POSTGRES_USER: bk_user
+      POSTGRES_PASSWORD: bk_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - bk-control-postgres-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bk_user -d bk_control"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  bk-control-postgres-data:
